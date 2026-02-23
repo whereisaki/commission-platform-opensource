@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudBase 数据库测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            background: #f9f9f9;
+        }
+
+        .test-section h2 {
+            color: #444;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-left: 10px;
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 6px;
+            font-size: 13px;
+            overflow-x: auto;
+        }
+
+        .result.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+        }
+
+        .result.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+        }
+
+        .result.info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+        }
+
+        .result pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .input-group input,
+        .input-group textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 13px;
+            font-family: inherit;
+        }
+
+        .input-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .stat-card .number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .label {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .test-item {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+        }
+
+        .test-item h3 {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .test-item .description {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 6px 6px 0;
+        }
+
+        .info-box p {
+            margin: 5px 0;
+            font-size: 13px;
+            color: #333;
+        }
+
+        .info-box code {
+            background: rgba(0,0,0,0.1);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 CloudBase 数据库测试</h1>
+        <p class="subtitle">验证数据是否正确保存在腾讯云 CloudBase 数据库中</p>
+
+        <div class="info-box">
+            <p><strong>当前配置:</strong></p>
+            <p>• 数据存储模式: <code>cloudbase</code></p>
+            <p>• 环境 ID: <code>akidafantang-9gd0kaze7bc86c93</code></p>
+            <p>• 数据库: CloudBase 文档数据库</p>
+        </div>
+
+        <!-- 测试 1: 查看统计数据 -->
+        <div class="test-section">
+            <h2>测试 1: 数据库统计 <span id="status-stats" class="status-badge status-pending">未测试</span></h2>
+            <p style="font-size: 13px; color: #666; margin-bottom: 15px;">查看各集合的数据数量</p>
+            <button onclick="testStats()">📊 查看统计数据</button>
+            <div id="result-stats"></div>
+        </div>
+
+        <!-- 测试 2: 创建测试数据 -->
+        <div class="test-section">
+            <h2>测试 2: 创建测试委托 <span id="status-create" class="status-badge status-pending">未测试</span></h2>
+            <p style="font-size: 13px; color: #666; margin-bottom: 15px;">创建一个测试委托,验证数据写入</p>
+            <div class="input-group">
+                <label>委托标题</label>
+                <input type="text" id="test-title" placeholder="例如: 测试委托" value="CloudBase测试委托">
+            </div>
+            <div class="input-group">
+                <label>委托描述</label>
+                <textarea id="test-desc" placeholder="输入委托描述">这是一个测试委托,用于验证 CloudBase 数据库的数据写入功能。</textarea>
+            </div>
+            <div class="input-group">
+                <label>联系方式</label>
+                <input type="text" id="test-cn" placeholder="例如: 微信" value="测试微信">
+            </div>
+            <div class="input-group">
+                <label>社交账号</label>
+                <input type="text" id="test-social" placeholder="例如: test_user" value="test_user_001">
+            </div>
+            <button onclick="testCreate()">➕ 创建测试委托</button>
+            <div id="result-create"></div>
+        </div>
+
+        <!-- 测试 3: 读取测试数据 -->
+        <div class="test-section">
+            <h2>测试 3: 读取委托列表 <span id="status-read" class="status-badge status-pending">未测试</span></h2>
+            <p style="font-size: 13px; color: #666; margin-bottom: 15px;">读取委托列表,验证数据读取</p>
+            <button onclick="testRead()">📖 读取委托列表</button>
+            <div id="result-read"></div>
+        </div>
+
+        <!-- 测试 4: 更新测试数据 -->
+        <div class="test-section">
+            <h2>测试 4: 更新委托状态 <span id="status-update" class="status-badge status-pending">未测试</span></h2>
+            <p style="font-size: 13px; color: #666; margin-bottom: 15px;">更新委托状态为"已接受",验证数据更新</p>
+            <div class="input-group">
+                <label>委托 ID (从上面的读取结果复制)</label>
+                <input type="text" id="update-id" placeholder="输入委托 ID">
+            </div>
+            <button onclick="testUpdate()">✏️ 更新为已接受</button>
+            <div id="result-update"></div>
+        </div>
+
+        <!-- 测试 5: CloudBase 控制台验证 -->
+        <div class="test-section">
+            <h2>测试 5: CloudBase 控制台验证 <span class="status-badge status-success">手动验证</span></h2>
+            <p style="font-size: 13px; color: #666; margin-bottom: 15px;">在 CloudBase 控制台直接查看数据库</p>
+            <a href="https://tcb.cloud.tencent.com/dev?envId=akidafantang-9gd0kaze7bc86c93#/db/doc" target="_blank" style="display: inline-block; text-decoration: none;">
+                <button>🔗 打开 CloudBase 控制台</button>
+            </a>
+            <div style="margin-top: 15px; padding: 15px; background: white; border-radius: 6px; font-size: 12px; color: #666;">
+                <p><strong>验证步骤:</strong></p>
+                <ol style="margin-left: 20px; margin-top: 5px;">
+                    <li>点击上面的按钮打开 CloudBase 控制台</li>
+                    <li>在左侧菜单找到"数据库" → "文档数据库"</li>
+                    <li>查看集合列表:</li>
+                    <ul style="margin-left: 20px; margin-top: 5px;">
+                        <li><code>commissions</code> - 委托数据</li>
+                        <li><code>users</code> - 用户数据</li>
+                        <li><code>comments</code> - 评论数据</li>
+                        <li><code>ratings</code> - 评分数据</li>
+                        <li><code>announcements</code> - 公告数据</li>
+                    </ul>
+                    <li>点击集合查看数据记录</li>
+                    <li>验证刚才创建的测试委托是否在列表中</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- 测试 6: 跨设备验证 -->
+        <div class="test-section">
+            <h2>测试 6: 跨设备数据同步验证 <span id="status-sync" class="status-badge status-pending">未测试</span></h2>
+            <p style="font-size: 13px; color: #666; margin-bottom: 15px;">使用另一台设备访问,验证数据是否同步</p>
+            <button onclick="showSyncTest()">📱 跨设备测试步骤</button>
+            <div id="result-sync"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = window.location.origin;
+
+        async function testStats() {
+            const resultDiv = document.getElementById('result-stats');
+            const statusSpan = document.getElementById('status-stats');
+            
+            resultDiv.innerHTML = '<span class="loading"></span> 正在查询...';
+            statusSpan.className = 'status-badge status-pending';
+            statusSpan.textContent = '测试中...';
+
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+                
+                const commissionsResponse = await fetch('/api/commissions');
+                const commissions = await commissionsResponse.json();
+                
+                const announcementsResponse = await fetch('/api/announcements');
+                const announcements = await announcementsResponse.json();
+                
+                resultDiv.innerHTML = `
+                    <div class="result success">
+                        <pre>
+✅ 数据库统计:
+
+总委托数: ${data.total}
+待处理: ${data.pending}
+已接受: ${data.accepted}
+已完成: ${data.completed}
+
+详细数据:
+• 委托记录: ${commissions.length} 条
+• 公告数量: ${announcements.length} 条
+
+数据存储位置: CloudBase 文档数据库
+环境 ID: akidafantang-9gd0kaze7bc86c93
+                        </pre>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="number">${data.total}</div>
+                            <div class="label">总委托</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="number">${data.pending}</div>
+                            <div class="label">待处理</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="number">${data.accepted}</div>
+                            <div class="label">已接受</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="number">${data.completed}</div>
+                            <div class="label">已完成</div>
+                        </div>
+                    </div>
+                `;
+                statusSpan.className = 'status-badge status-success';
+                statusSpan.textContent = '✅ 通过';
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="result error"><pre>❌ 错误: ${error.message}</pre></div>`;
+                statusSpan.className = 'status-badge status-error';
+                statusSpan.textContent = '❌ 失败';
+            }
+        }
+
+        async function testCreate() {
+            const resultDiv = document.getElementById('result-create');
+            const statusSpan = document.getElementById('status-create');
+            
+            const title = document.getElementById('test-title').value;
+            const description = document.getElementById('test-desc').value;
+            const cn = document.getElementById('test-cn').value;
+            const socialId = document.getElementById('test-social').value;
+            
+            if (!title || !description || !cn || !socialId) {
+                alert('请填写所有字段');
+                return;
+            }
+            
+            resultDiv.innerHTML = '<span class="loading"></span> 正在创建...';
+            statusSpan.className = 'status-badge status-pending';
+            statusSpan.textContent = '测试中...';
+
+            try {
+                const response = await fetch('/api/commissions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ title, description, cn, socialId })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="result success">
+                            <pre>
+✅ 测试委托创建成功!
+
+委托 ID: ${data.id}
+标题: ${title}
+描述: ${description}
+联系方式: ${cn}
+社交账号: ${socialId}
+
+数据已写入 CloudBase 数据库!
+                            </pre>
+                        </div>
+                    `;
+                    statusSpan.className = 'status-badge status-success';
+                    statusSpan.textContent = '✅ 通过';
+                } else {
+                    throw new Error(data.error || '创建失败');
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="result error"><pre>❌ 错误: ${error.message}</pre></div>`;
+                statusSpan.className = 'status-badge status-error';
+                statusSpan.textContent = '❌ 失败';
+            }
+        }
+
+        async function testRead() {
+            const resultDiv = document.getElementById('result-read');
+            const statusSpan = document.getElementById('status-read');
+            
+            resultDiv.innerHTML = '<span class="loading"></span> 正在读取...';
+            statusSpan.className = 'status-badge status-pending';
+            statusSpan.textContent = '测试中...';
+
+            try {
+                const response = await fetch('/api/commissions');
+                const commissions = await response.json();
+                
+                resultDiv.innerHTML = `
+                    <div class="result success">
+                        <pre>
+✅ 成功读取 ${commissions.length} 条委托记录
+
+最新 5 条委托:
+${commissions.slice(0, 5).map((c, i) => `
+${i + 1}. [${c.status}] ${c.title}
+   ID: ${c._id}
+   创建时间: ${new Date(c.createdAt).toLocaleString('zh-CN')}
+`).join('')}
+
+数据读取自 CloudBase 数据库!
+                        </pre>
+                    </div>
+                `;
+                statusSpan.className = 'status-badge status-success';
+                statusSpan.textContent = '✅ 通过';
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="result error"><pre>❌ 错误: ${error.message}</pre></div>`;
+                statusSpan.className = 'status-badge status-error';
+                statusSpan.textContent = '❌ 失败';
+            }
+        }
+
+        async function testUpdate() {
+            const resultDiv = document.getElementById('result-update');
+            const statusSpan = document.getElementById('status-update');
+            
+            const id = document.getElementById('update-id').value;
+            
+            if (!id) {
+                alert('请输入委托 ID');
+                return;
+            }
+            
+            resultDiv.innerHTML = '<span class="loading"></span> 正在更新...';
+            statusSpan.className = 'status-badge status-pending';
+            statusSpan.textContent = '测试中...';
+
+            try {
+                const response = await fetch(`/api/commissions/${id}/accept`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ 
+                        adminToken: 'admin123',
+                        adminName: '测试管理员'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="result success">
+                            <pre>
+✅ 委托状态更新成功!
+
+委托 ID: ${id}
+新状态: accepted (已接受)
+接受人: 测试管理员
+更新时间: ${new Date().toLocaleString('zh-CN')}
+
+数据已在 CloudBase 数据库中更新!
+                            </pre>
+                        </div>
+                    `;
+                    statusSpan.className = 'status-badge status-success';
+                    statusSpan.textContent = '✅ 通过';
+                } else {
+                    throw new Error(data.error || '更新失败');
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="result error"><pre>❌ 错误: ${error.message}</pre></div>`;
+                statusSpan.className = 'status-badge status-error';
+                statusSpan.textContent = '❌ 失败';
+            }
+        }
+
+        function showSyncTest() {
+            const resultDiv = document.getElementById('result-sync');
+            const statusSpan = document.getElementById('status-sync');
+            
+            resultDiv.innerHTML = `
+                <div class="result info">
+                    <pre>
+📱 跨设备数据同步测试步骤:
+
+1. 在当前设备创建一个测试委托
+   (使用上面的"测试 2: 创建测试委托")
+
+2. 在另一台设备打开此测试页面
+   访问: https://akiiscooking.top/test-cloudbase.html
+
+3. 在新设备上点击"测试 3: 读取委托列表"
+
+4. 验证结果:
+   ✅ 如果能看到刚才创建的委托,说明数据成功同步
+   ✅ 说明数据确实存储在 CloudBase 数据库中
+   ✅ 不同设备访问的是同一个数据源
+
+5. 预期结果:
+   • 当前设备: 创建数据
+   • 新设备: 立即能看到数据
+   • 数据延迟: 通常在 1 秒以内
+   • 数据一致性: 完全一致
+
+CloudBase 数据库优势:
+• 实时同步: 数据变更即时同步
+• 多设备支持: 所有设备共享数据
+• 自动备份: 数据云端安全存储
+• 高可用: 99.99% 可用性
+                    </pre>
+                </div>
+            `;
+            statusSpan.className = 'status-badge status-pending';
+            statusSpan.textContent = '📋 查看步骤';
+        }
+
+        // 页面加载时自动执行第一个测试
+        window.onload = function() {
+            testStats();
+        };
+    </script>
+</body>
+</html>

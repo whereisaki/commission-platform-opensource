@@ -1,0 +1,11 @@
+[phases.setup]
+nixPkgs = ["nodejs"]
+
+[phases.build]
+cmds = ["npm install"]
+
+[phases.start]
+cmds = ["node server.js"]
+
+[start]
+cmd = "node server.js"

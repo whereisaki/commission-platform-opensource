@@ -1,0 +1,51 @@
+Commission Platform 开源项目文件结构
+========================================
+
+📦 commission-platform-opensource/
+========================================
+
+📄 核心文件:
+  ├─ README.md                 - 项目说明文档
+  ├─ QUICK_START.md           - 5分钟快速上手指南
+  ├─ CHANGELOG.md             - 版本更新日志
+  ├─ LICENSE                   - MIT 开源许可证
+  ├─ package.json              - 项目配置和依赖
+  ├─ server.js                 - Node.js 后端服务器
+  ├─ cloudbaseStore.js         - CloudBase 数据库封装
+  ├─ Dockerfile                - Docker 容器配置
+  ├─ vercel.json               - Vercel 部署配置
+  ├─ Procfile                  - 云服务启动配置
+  ├─ nixpacks.toml             - Railway 部署配置
+  ├─ .env.example              - 环境变量模板（隐私已移除）
+  └─ .gitignore                - Git 忽略文件配置
+
+📁 public/ (前端文件)
+  ├─ index.html               - 主页面
+  ├─ app.js                    - 前端应用逻辑
+  ├─ app.jsx                   - React 组件文件
+  ├─ auth.html                 - 用户认证页面
+  ├─ auth.js                   - 认证逻辑
+  ├─ styles.css                - 样式文件
+  └─ test-cloudbase.html       - CloudBase 测试页面
+
+📁 docs/ (文档目录)
+  ├─ DEPLOYMENT.md            - 部署教程
+  └─ USER_GUIDE.md            - 用户使用手册
+
+========================================
+✅ 文件夹已准备好，可直接上传到 GitHub!
+========================================
+
+已移除的隐私信息:
+- ❌ .env (环境变量)
+- ❌ node_modules/ (依赖包)
+- ❌ data/ (本地数据)
+- ❌ 各类个人配置和文档
+
+已包含的文档:
+- ✅ 完整的 README
+- ✅ 快速开始指南
+- ✅ 部署教程
+- ✅ 用户手册
+- ✅ 环境变量模板
+- ✅ MIT 许可证

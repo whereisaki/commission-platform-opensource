@@ -1,0 +1,25 @@
+{
+  "name": "commission-platform",
+  "version": "1.0.0",
+  "description": "委托版网站平台",
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "build": "echo 'Build complete'",
+    "start": "node server.js",
+    "migrate:cloudbase": "node migrateToCloudBase.js",
+    "test:cloudbase": "node testCloudBaseConnection.js"
+  },
+  "dependencies": {
+    "@cloudbase/node-sdk": "^3.18.0",
+    "bcryptjs": "^3.0.3",
+    "body-parser": "^1.20.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "jsonwebtoken": "^9.0.3",
+    "mongodb": "^6.3.0",
+    "multer": "^1.4.5-lts.1",
+    "nodemailer": "^6.9.7"
+  }
+}
